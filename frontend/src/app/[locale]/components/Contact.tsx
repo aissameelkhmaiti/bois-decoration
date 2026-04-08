@@ -24,15 +24,10 @@ export default function ContactSection() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-
     try {
-      // Remplace l'URL par celle de ton API Laravel (ex: http://localhost:8000/api/contact)
       await axios.post('http://localhost:8000/api/contact', formData);
-      
       setSubmitted(true);
       setFormData({ name: "", email: "", subject: "", message: "" });
-      
-      // Réinitialise le message de succès après 5 secondes
       setTimeout(() => setSubmitted(false), 5000);
     } catch (error) {
       console.error("Erreur lors de l'envoi:", error);
@@ -45,10 +40,7 @@ export default function ContactSection() {
   // --- ANIMATIONS ---
   const containerVariants = {
     hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.2 }
-    }
+    visible: { opacity: 1, transition: { staggerChildren: 0.2 } }
   };
 
   const itemVariants = {
@@ -59,7 +51,7 @@ export default function ContactSection() {
   return (
     <section id="contact" className="py-24 px-6 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 mb-16">
           
           {/* --- INFOS DE CONTACT --- */}
           <motion.div 
@@ -202,6 +194,25 @@ export default function ContactSection() {
             </form>
           </motion.div>
         </div>
+
+        {/* --- SECTION CARTE (MAPS) --- */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+          className="w-full h-[450px] rounded-2xl overflow-hidden border border-[#E5D6C8] shadow-sm"
+        >
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3323.5126830538!2d-7.6186!3d33.5898!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzPCsDM1JzIzLjMiTiA3wrAzNycwNy4wIlc!5e0!3m2!1sfr!2sma!4v1712412345678!5m2!1sfr!2sma"
+            width="100%"
+            height="100%"
+            style={{ border: 0 }}
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </motion.div>
       </div>
     </section>
   );
