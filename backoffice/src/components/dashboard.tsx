@@ -292,14 +292,14 @@ useEffect(() => {
                   >
                     <button
                       onClick={() => { navigate('/dashboard/profile'); setUserMenuOpen(false); }}
-                      className="w-full text-left px-4 py-3 text-sm flex items-center gap-2 hover:bg-[#A66D3B] hover:text-white transition-colors"
+                      className="w-full text-left px-4 py-3 text-sm flex items-center gap-2 hover:bg-[#A66D3B] hover:text-white rounded-lg transition-colors"
                     >
                       <AccountCircleIcon fontSize="small" /> Mon Profil
                     </button>
                     <hr className="my-1 border-gray-100" />
                     <button
                       onClick={handleLogout}
-                      className="w-full text-left px-4 py-3 text-sm flex items-center gap-2 text-[#d32f2f] hover:bg-[#A66D3B] hover:text-white transition-colors"
+                      className="w-full text-left px-4 py-3 text-sm flex items-center gap-2 text-[#d32f2f] hover:bg-[#A66D3B] rounded-lg hover:text-white transition-colors"
                     >
                       <LogoutIcon fontSize="small" /> Déconnexion
                     </button>
