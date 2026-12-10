@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 
 // Rendre Pusher disponible globalement pour Laravel Echo
 (window as any).Pusher = Pusher;
-
+//test
 // Icônes MUI
 import DashboardIcon from '@mui/icons-material/SpaceDashboard';
 import GroupIcon from '@mui/icons-material/Groups2';
