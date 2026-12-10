@@ -1,11 +1,10 @@
-
 import { useState, useEffect } from 'react';
 import Echo from 'laravel-echo';
 
 import {
   createPublicEcho,
   type NotificationData,
-  type NotificationItem
+  type NotificationItem,
 } from '../utils/echoConfig';
 
 export const useNotifications = () => {
@@ -17,31 +16,28 @@ export const useNotifications = () => {
     let echo: Echo<any> | null = null;
 
     try {
-      // Créer l'instance Echo
       const echoInstance = createPublicEcho();
       echo = echoInstance;
 
-      // Gestion des événements de connexion Pusher
-      echoInstance.connector.pusher.connection.bind('connected', () => {
-        console.log('✅ Pusher connecté avec succès');
-        setIsConnected(true);
-      });
+      const connection = echoInstance.connector?.pusher?.connection;
 
-      echoInstance.connector.pusher.connection.bind('disconnected', () => {
-        console.log('🔌 Pusher déconnecté');
-        setIsConnected(false);
-      });
+      if (connection) {
+        connection.bind('connected', () => {
+          console.log('✅ Pusher connecté avec succès');
+          setIsConnected(true);
+        });
 
-      echoInstance.connector.pusher.connection.bind('error', (err: any) => {
-        console.error('❌ Erreur de connexion Pusher:', err);
-        setIsConnected(false);
-      });
+        connection.bind('disconnected', () => {
+          console.log('🔌 Pusher déconnecté');
+          setIsConnected(false);
+        });
 
-      echoInstance.connector.pusher.connection.bind('state_change', (states: any) => {
-        console.log('🔄 État Pusher:', states.previous, '→', states.current);
-      });
+        connection.bind('error', (err: any) => {
+          console.error('❌ Erreur de connexion Pusher:', err);
+          setIsConnected(false);
+        });
+      }
 
-      // Écoute du canal public admin-notifications
       const channel = echoInstance.channel('admin-notifications');
 
       channel
@@ -55,48 +51,31 @@ export const useNotifications = () => {
             type: data.type || 'info',
             time: new Date().toLocaleTimeString([], {
               hour: '2-digit',
-              minute: '2-digit'
-            })
+              minute: '2-digit',
+            }),
           };
 
-          setNotifications(prev => [newNotif, ...prev]);
-          setUnreadCount(prev => prev + 1);
+          setNotifications((prev) => [newNotif, ...prev]);
+          setUnreadCount((prev) => prev + 1);
         })
         .error((error: any) => {
           console.error('❌ Erreur sur le canal:', error);
         });
 
-      // Confirmation de souscription
       channel.subscribed(() => {
         console.log('✅ Souscription au canal admin-notifications réussie');
       });
-
-      channel.bind('pusher:subscription_succeeded', () => {
-        console.log('✅ pusher:subscription_succeeded');
-      });
-
-      channel.bind('pusher:subscription_error', (status: any) => {
-        console.error('❌ pusher:subscription_error:', status);
-      });
-
     } catch (error) {
-      console.error(
-        "❌ Erreur lors de l'initialisation d'Echo:",
-        error
-      );
+      console.error("❌ Erreur lors de l'initialisation d'Echo:", error);
       setIsConnected(false);
     }
 
-    // Nettoyage
     return () => {
       if (echo !== null) {
         try {
           echo.leave('admin-notifications');
           echo.disconnect();
-
-          console.log('🔌 Echo déconnecté proprement');
           setIsConnected(false);
-
         } catch (error) {
           console.error('⚠️ Erreur lors de la déconnexion:', error);
         }
@@ -118,6 +97,6 @@ export const useNotifications = () => {
     unreadCount,
     isConnected,
     clearNotifications,
-    markAsRead
+    markAsRead,
   };
 };

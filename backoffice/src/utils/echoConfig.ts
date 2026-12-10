@@ -1,4 +1,3 @@
-
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 
@@ -9,7 +8,10 @@ declare global {
   }
 }
 
-window.Pusher = Pusher;
+if (typeof window !== 'undefined') {
+  window.Pusher = Pusher;
+}
+(globalThis as any).Pusher = Pusher;
 
 /**
  * Configuration pour canal PUBLIC (sans authentification)
@@ -17,6 +19,7 @@ window.Pusher = Pusher;
 export const createPublicEcho = (): Echo<any> => {
   return new Echo({
     broadcaster: 'pusher',
+    client: Pusher,
     key: '01c02b56ace89f22c528',
     cluster: 'eu',
     forceTLS: true,
@@ -30,6 +33,7 @@ export const createPublicEcho = (): Echo<any> => {
 export const createPrivateEcho = (token: string): Echo<any> => {
   return new Echo({
     broadcaster: 'pusher',
+    client: Pusher,
     key: '01c02b56ace89f22c528',
     cluster: 'eu',
     forceTLS: true,
