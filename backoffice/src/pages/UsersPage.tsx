@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAppDispatch } from '../hooks/useAppDispatch';
 import { useAppSelector } from '../hooks/useAppSelector';
-import { fetchUsers, deleteUser, type User } from '../redux/usersSlice';
+import { fetchUsers, deleteUser,type User } from '../redux/usersSlice';
 import AddUserModal from '../components/users/AddUserModal';
 import EditUserModal from '../components/users/EditUserModal';
 import DeleteUserModal from '../components/users/DeleteModel';
@@ -14,36 +14,10 @@ import Person from '@mui/icons-material/Person';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 
-const UserAvatar = ({ user }: { user: User & { avatar_url?: string | null } }) => {
-  const [imgError, setImgError] = useState(false);
-
-  const imageUrl = user.avatar_url
-    ? user.avatar_url.replace(/^http:\/\//i, 'https://')
-    : user.avatar
-      ? `https://bois-decoration-production.up.railway.app/storage/${user.avatar}`
-      : null;
-
-  if (!imageUrl || imgError) {
-    return (
-      <div className="w-8 h-8 rounded-full bg-[#A66D3B]/10 flex items-center justify-center text-[#A66D3B] text-xs font-bold uppercase shrink-0">
-        {user.name.charAt(0)}
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={imageUrl}
-      alt={user.name}
-      onError={() => setImgError(true)}
-      className="w-8 h-8 rounded-full object-cover border border-gray-200 shrink-0"
-    />
-  );
-};
-
 const UsersPage = () => {
   const dispatch = useAppDispatch();
   const { users, pagination, loading } = useAppSelector((state) => state.users);
+  console.log(users)
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -109,8 +83,8 @@ const UsersPage = () => {
             type="text"
             value={searchTerm}
             onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setCurrentPage(1);
+                setSearchTerm(e.target.value);
+                setCurrentPage(1); // Reset vers page 1 lors d'une recherche
             }}
             placeholder="Rechercher un utilisateur..."
             className="w-full bg-white border border-[#d7ccc8] text-sm rounded-xl focus:border-[#A66D3B] focus:outline-none focus:ring-0 outline-none block pl-10 p-3 transition-all shadow-sm"
@@ -155,15 +129,25 @@ const UsersPage = () => {
                     >
                       <td className="px-6 py-4 text-gray-800 font-medium">
                         <div className="flex items-center gap-3">
-                          <UserAvatar user={row} />
+                          {row.avatar ? (
+                            <img
+                              src={`https://bois-decoration-production.up.railway.app/storage/${row.avatar}`}
+                              alt={row.name}
+                              className="w-8 h-8 rounded-full object-cover border border-gray-200"
+                            />
+                          ) : (
+                            <div className="w-8 h-8 rounded-full bg-[#A66D3B]/10 flex items-center justify-center text-[#A66D3B] text-xs font-bold uppercase">
+                              {row.name.charAt(0)}
+                            </div>
+                          )}
                           <span>{row.name}</span>
                         </div>
                       </td>
 
                       <td className="px-6 py-4">
                         <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border ${row.role === 'Admin' ? 'bg-red-50 text-red-700 border-red-100' :
-                          row.role === 'Editor' ? 'bg-blue-50 text-blue-700 border-blue-100' :
-                            'bg-gray-50 text-gray-700 border-gray-200'
+                            row.role === 'Editor' ? 'bg-blue-50 text-blue-700 border-blue-100' :
+                              'bg-gray-50 text-gray-700 border-gray-200'
                           }`}>
                           {row.role}
                         </span>
@@ -172,7 +156,7 @@ const UsersPage = () => {
 
                       <td className="px-6 py-4">
                         <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border ${row.status === 'actif' ? 'bg-green-50 text-green-700 border-green-100' :
-                          'bg-red-50 text-red-700 border-red-100'
+                            'bg-red-50 text-red-700 border-red-100'
                           }`}>
                           {row.status === 'actif' ? 'Actif' : 'Inactif'}
                         </span>
@@ -196,21 +180,21 @@ const UsersPage = () => {
           </table>
         </div>
 
-        {/* --- SECTION PAGINATION --- */}
+        {/* --- SECTION PAGINATION (S'intègre au style du tableau) --- */}
         <div className="px-6 py-4 bg-[#fdfcfb] border-t border-[#f0e6e0] flex flex-col sm:flex-row items-center justify-between gap-4">
           <span className="text-sm text-[#8c7365]">
             Page <strong className="text-[#5a463a]">{currentPage}</strong> sur {totalPages}
           </span>
-
+        
           <div className="flex items-center gap-1">
-            <button
+            <button 
               disabled={currentPage === 1}
               onClick={() => setCurrentPage(prev => prev - 1)}
               className="p-2 rounded-md text-[#8c7365] hover:bg-[#f5ede8] disabled:opacity-20 transition-colors"
             >
               <ChevronLeftIcon className="w-5 h-5" />
             </button>
-
+        
             <div className="flex items-center gap-1">
               {[...Array(totalPages)].map((_, index) => {
                 const pageNum = index + 1;
@@ -219,8 +203,8 @@ const UsersPage = () => {
                     key={pageNum}
                     onClick={() => setCurrentPage(pageNum)}
                     className={`w-9 h-9 flex items-center justify-center rounded-md text-sm font-medium transition-all
-                      ${currentPage === pageNum
-                        ? 'bg-[#a67c52] text-white shadow-sm'
+                      ${currentPage === pageNum 
+                        ? 'bg-[#a67c52] text-white shadow-sm' 
                         : 'text-[#8c7365] hover:bg-[#f5ede8] border border-transparent hover:border-[#e2d5cd]'
                       }`}
                   >
@@ -229,8 +213,8 @@ const UsersPage = () => {
                 );
               })}
             </div>
-
-            <button
+        
+            <button 
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage(prev => prev + 1)}
               className="p-2 rounded-md text-[#8c7365] hover:bg-[#f5ede8] disabled:opacity-20 transition-colors"
