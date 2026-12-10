@@ -40,6 +40,14 @@ export default function DashboardLayout() {
     background: '#F8F5F2',
   };
 
+  const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(
+    user?.name || 'User'
+  )}&background=A66D3B&color=fff`;
+
+  const avatarSrc = user?.avatar_url
+    ? user.avatar_url.replace(/^http:\/\//i, 'https://')
+    : fallbackAvatar;
+
   const menuItems = [
     {
       text: 'Vue d’ensemble',
@@ -201,10 +209,10 @@ export default function DashboardLayout() {
                 >
                   <img
                     className="w-full h-full rounded-full object-cover"
-                    src={
-                      user?.avatar_url ||
-                      `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'User')}&background=A66D3B&color=fff`
-                    }
+                    src={avatarSrc}
+                    onError={(e) => {
+                      e.currentTarget.src = fallbackAvatar;
+                    }}
                     alt="avatar"
                   />
                 </div>
