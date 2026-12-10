@@ -78,7 +78,7 @@ export default function ProjectDetail() {
   useEffect(() => {
     const fetchProject = async () => {
       try {
-        const response = await fetch(`http://localhost:8000/api/projects/front/${id}`);
+        const response = await fetch(`https://bois-decoration-production.up.railway.app/api/projects/front/${id}`);
         const data = await response.json();
         setProject(data);
       } catch (error) {

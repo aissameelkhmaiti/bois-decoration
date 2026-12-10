@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk, } from '@reduxjs/toolkit';
 import { type Project } from '../types/project';
 
-const API_URL = 'http://localhost:8000/api/projects';
+const API_URL = 'https://bois-decoration-production.up.railway.app/api/projects';
 
 // -----------------------------
 // Types

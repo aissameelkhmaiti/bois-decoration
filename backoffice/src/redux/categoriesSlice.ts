@@ -2,7 +2,7 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
 import { type Category } from '../types/category';
 
-const API_URL = 'http://localhost:8000/api/categories';
+const API_URL = 'https://bois-decoration-production.up.railway.app/api/categories';
 
 // --- Interface de la réponse Laravel ---
 interface PaginatedCategories {

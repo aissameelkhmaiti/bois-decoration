@@ -37,7 +37,7 @@ export default function GaleriePage() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await fetch(`http://localhost:8000/api/categories/front`);
+        const response = await fetch(`https://bois-decoration-production.up.railway.app/api/categories/front`);
         const data = await response.json();
         setCategories(Array.isArray(data) ? data : data.data);
       } catch (error) {
@@ -52,7 +52,7 @@ export default function GaleriePage() {
     const fetchProjects = async () => {
       setLoading(true);
       try {
-        const baseUrl = `http://localhost:8000/api/projects/front`;
+        const baseUrl = `https://bois-decoration-production.up.railway.app/api/projects/front`;
         // Ajout du paramètre page et category_id
         let url = `${baseUrl}?page=${currentPage}`;
         if (activeCategory !== 'all') {

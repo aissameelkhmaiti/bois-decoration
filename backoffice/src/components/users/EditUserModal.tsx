@@ -47,7 +47,7 @@ const EditUserModal = ({ isOpen, onClose, user }: { isOpen: boolean, onClose: ()
                 status: user.status || 'actif',
                 password: '',
             });
-            setPreview(user.avatar ? `http://localhost:8000/storage/${user.avatar}` : null);
+            setPreview(user.avatar ? `https://bois-decoration-production.up.railway.appstorage/${user.avatar}` : null);
         }
     }, [user]);
 

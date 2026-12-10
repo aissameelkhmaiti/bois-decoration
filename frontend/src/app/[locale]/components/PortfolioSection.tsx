@@ -23,7 +23,7 @@ export default function PortfolioSection() {
   useEffect(() => {
     const fetchLatestProjects = async () => {
       try {
-        const response = await fetch(`http://localhost:8000/api/projects/front`);
+        const response = await fetch(`https://bois-decoration-production.up.railway.app/api/projects/front`);
         const data = await response.json();
         // On ne prend que les 3 derniers pour la landing page
         setProjects(data.data?.slice(0, 3) || []);

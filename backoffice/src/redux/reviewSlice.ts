@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import axios from 'axios';
 
-const API_URL =  'http://localhost:8000/api/reviews';
+const API_URL =  'https://bois-decoration-production.up.railway.app/api/reviews';
 
 export const fetchReviews = createAsyncThunk(
   'reviews/fetchReviews',

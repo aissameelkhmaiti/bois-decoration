@@ -15,7 +15,7 @@ const EditReviewModal = ({ isOpen, onClose, review }: Props) => {
   const dispatch = useAppDispatch();
   const [formData, setFormData] = useState({ author: '', quote: '', rating: 5 });
 
-  const url = 'http://localhost:8000/'
+  const url = 'https://bois-decoration-production.up.railway.app/'
 
   useEffect(() => {
     if (review) setFormData({ author: review.author, quote: review.quote, rating: review.rating });

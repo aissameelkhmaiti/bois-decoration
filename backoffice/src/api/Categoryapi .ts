@@ -2,7 +2,8 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import {type Category } from '../types/category';
 
 // Configuration de l'URL de base de votre API
-const BASE_URL = 'http://localhost:8000/api'; // Ajustez selon votre configuration
+// const BASE_URL = 'http://localhost:8000/api'; // Ajustez selon votre configuration
+const BASE_URL = import.meta.env.VITE_API_URL || 'https://bois-decoration-production.up.railway.app/api';
 
 export const categoryApi = createApi({
   reducerPath: 'categoryApi',

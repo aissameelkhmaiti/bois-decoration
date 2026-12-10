@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk,  } from '@reduxjs/toolkit';
 
-const API_URL = 'http://localhost:8000/api/quotes';
+const API_URL = 'https://bois-decoration-production.up.railway.app/api/quotes';
 
 export interface Quote {
   id: number;

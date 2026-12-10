@@ -4,7 +4,7 @@ export interface ProjectImage {
   id: number;
   project_id: number;
   image: string; // Chemin relatif (ex: 'projects/gallery/xxx.png')
-  url: string;   // URL complète générée par Laravel (ex: 'http://localhost:8000/storage/projects/gallery/xxx.png')
+  url: string;   // URL complète générée par Laravel (ex: 'https://bois-decoration-production.up.railway.app/storage/projects/gallery/xxx.png')
   created_at: string;
   updated_at: string;
 }

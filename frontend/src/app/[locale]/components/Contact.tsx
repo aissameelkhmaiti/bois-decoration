@@ -25,7 +25,7 @@ export default function ContactSection() {
     e.preventDefault();
     setLoading(true);
     try {
-      await axios.post('http://localhost:8000/api/contact', formData);
+      await axios.post('https://bois-decoration-production.up.railway.app/api/contact', formData);
       setSubmitted(true);
       setFormData({ name: "", email: "", subject: "", message: "" });
       setTimeout(() => setSubmitted(false), 5000);

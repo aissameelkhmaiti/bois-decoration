@@ -21,7 +21,7 @@ const AddReviewModal = ({ isOpen, onClose }: Props) => {
   const [formData, setFormData] = useState({ author: '', quote: '', rating: 5, location: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const url = 'http://localhost:8000/'
+  const url = 'https://bois-decoration-production.up.railway.app/'
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

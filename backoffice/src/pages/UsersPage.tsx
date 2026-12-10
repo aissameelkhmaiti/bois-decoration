@@ -131,7 +131,7 @@ const UsersPage = () => {
                         <div className="flex items-center gap-3">
                           {row.avatar ? (
                             <img
-                              src={`http://localhost:8000/storage/${row.avatar}`}
+                              src={`https://bois-decoration-production.up.railway.app/storage/${row.avatar}`}
                               alt={row.name}
                               className="w-8 h-8 rounded-full object-cover border border-gray-200"
                             />

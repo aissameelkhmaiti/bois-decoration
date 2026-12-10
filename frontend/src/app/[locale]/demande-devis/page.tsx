@@ -32,7 +32,7 @@ export default function QuotePage() {
     const formData = new FormData(form);
 
     try {
-      const res = await fetch('http://localhost:8000/api/quotes', {
+      const res = await fetch('https://bois-decoration-production.up.railway.app/api/quotes', {
         method: 'POST',
         body: formData,
       });
@@ -48,7 +48,7 @@ export default function QuotePage() {
       const quoteId = data.quote_id;
       const pollInterval = setInterval(async () => {
         try {
-          const statusRes = await fetch(`http://localhost:8000/api/quotes/${quoteId}/status`);
+          const statusRes = await fetch(`https://bois-decoration-production.up.railway.app/api/quotes/${quoteId}/status`);
           const statusData = await statusRes.json();
 
           if (statusData.ready) {

@@ -21,7 +21,7 @@ const ViewQuoteModal = ({ isOpen, onClose, quoteId }: Props) => {
     if (isOpen && quoteId) {
       const checkStatus = async () => {
         try {
-          const response = await fetch(`http://localhost:8000/api/quotes/${quoteId}/status`, {
+          const response = await fetch(`https://bois-decoration-production.up.railway.app/api/quotes/${quoteId}/status`, {
             headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
           });
           const data = await response.json();

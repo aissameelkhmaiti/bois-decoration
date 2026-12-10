@@ -73,7 +73,7 @@ export default function DashboardLayout() {
       key: '01c02b56ace89f22c528',
       cluster: 'eu',
       forceTLS: true,
-      authEndpoint: 'http://localhost:8000/broadcasting/auth',
+      authEndpoint: 'https://bois-decoration-production.up.railway.app/broadcasting/auth',
       auth: {
         headers: {
           Authorization: `Bearer ${token}`,

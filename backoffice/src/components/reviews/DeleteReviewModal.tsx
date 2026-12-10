@@ -15,7 +15,7 @@ interface Props {
 const DeleteReviewModal = ({ isOpen, onClose, review }: Props) => {
   const dispatch = useAppDispatch();
   const [isDeleting, setIsDeleting] = useState(false);
-  const url = 'http://localhost:8000/';
+  const url = 'https://bois-decoration-production.up.railway.app/';
 
   const handleDelete = async () => {
     if (!review) return;
