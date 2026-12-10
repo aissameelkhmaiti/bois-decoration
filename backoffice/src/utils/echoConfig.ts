@@ -1,14 +1,20 @@
-// utils/echoConfig.ts - Configuration centralisée pour Laravel Echo
+
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 
 // Rendre Pusher disponible globalement pour Laravel Echo
+declare global {
+  interface Window {
+    Pusher: typeof Pusher;
+  }
+}
+
 window.Pusher = Pusher;
 
 /**
  * Configuration pour canal PUBLIC (sans authentification)
  */
-export const createPublicEcho = (): Echo => {
+export const createPublicEcho = (): Echo<any> => {
   return new Echo({
     broadcaster: 'pusher',
     key: '01c02b56ace89f22c528',
@@ -20,9 +26,8 @@ export const createPublicEcho = (): Echo => {
 
 /**
  * Configuration pour canal PRIVÉ (avec authentification)
- * Utilisez cette fonction si vous passez à un canal privé plus tard
  */
-export const createPrivateEcho = (token: string): Echo => {
+export const createPrivateEcho = (token: string): Echo<any> => {
   return new Echo({
     broadcaster: 'pusher',
     key: '01c02b56ace89f22c528',
@@ -63,11 +68,11 @@ export interface NotificationItem {
  * Couleurs par type de notification
  */
 export const NOTIFICATION_COLORS: Record<string, string> = {
-  contact: '#3b82f6',  // bleu
-  success: '#10b981',  // vert
-  warning: '#f59e0b',  // orange
-  error: '#ef4444',    // rouge
-  info: '#A66D3B',     // or (défaut)
+  contact: '#3b82f6',
+  success: '#10b981',
+  warning: '#f59e0b',
+  error: '#ef4444',
+  info: '#A66D3B',
 };
 
 export const getNotificationColor = (type: string): string => {

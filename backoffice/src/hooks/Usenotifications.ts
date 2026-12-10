@@ -1,10 +1,11 @@
-// hooks/useNotifications.ts - Hook personnalisé pour gérer les notifications temps réel
+
 import { useState, useEffect } from 'react';
 import Echo from 'laravel-echo';
-import { 
-  createPublicEcho, type
-  NotificationData, type
-  NotificationItem 
+
+import {
+  createPublicEcho,
+  type NotificationData,
+  type NotificationItem
 } from '../utils/echoConfig';
 
 export const useNotifications = () => {
@@ -13,50 +14,51 @@ export const useNotifications = () => {
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    let echo: Echo | null = null;
+    let echo: Echo<any> | null = null;
 
     try {
-      // Créer l'instance Echo pour le canal public
-      echo = createPublicEcho();
+      // Créer l'instance Echo
+      const echoInstance = createPublicEcho();
+      echo = echoInstance;
 
       // Gestion des événements de connexion Pusher
-      echo.connector.pusher.connection.bind('connected', () => {
+      echoInstance.connector.pusher.connection.bind('connected', () => {
         console.log('✅ Pusher connecté avec succès');
         setIsConnected(true);
       });
 
-      echo.connector.pusher.connection.bind('disconnected', () => {
+      echoInstance.connector.pusher.connection.bind('disconnected', () => {
         console.log('🔌 Pusher déconnecté');
         setIsConnected(false);
       });
 
-      echo.connector.pusher.connection.bind('error', (err: any) => {
+      echoInstance.connector.pusher.connection.bind('error', (err: any) => {
         console.error('❌ Erreur de connexion Pusher:', err);
         setIsConnected(false);
       });
 
-      echo.connector.pusher.connection.bind('state_change', (states: any) => {
+      echoInstance.connector.pusher.connection.bind('state_change', (states: any) => {
         console.log('🔄 État Pusher:', states.previous, '→', states.current);
       });
 
       // Écoute du canal public admin-notifications
-      const channel = echo.channel('admin-notifications');
-      
+      const channel = echoInstance.channel('admin-notifications');
+
       channel
         .listen('.app.notification', (data: NotificationData) => {
           console.log('📩 Notification reçue:', data);
-          
+
           const newNotif: NotificationItem = {
             id: Date.now(),
             title: data.title,
             message: data.message,
             type: data.type || 'info',
-            time: new Date().toLocaleTimeString([], { 
-              hour: '2-digit', 
-              minute: '2-digit' 
+            time: new Date().toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit'
             })
           };
-          
+
           setNotifications(prev => [newNotif, ...prev]);
           setUnreadCount(prev => prev + 1);
         })
@@ -78,18 +80,23 @@ export const useNotifications = () => {
       });
 
     } catch (error) {
-      console.error('❌ Erreur lors de l\'initialisation d\'Echo:', error);
+      console.error(
+        "❌ Erreur lors de l'initialisation d'Echo:",
+        error
+      );
       setIsConnected(false);
     }
 
     // Nettoyage
     return () => {
-      if (echo) {
+      if (echo !== null) {
         try {
           echo.leave('admin-notifications');
           echo.disconnect();
+
           console.log('🔌 Echo déconnecté proprement');
           setIsConnected(false);
+
         } catch (error) {
           console.error('⚠️ Erreur lors de la déconnexion:', error);
         }
@@ -111,6 +118,6 @@ export const useNotifications = () => {
     unreadCount,
     isConnected,
     clearNotifications,
-    markAsRead,
+    markAsRead
   };
 };

@@ -46,7 +46,7 @@ const AddProjectModal = ({ isOpen, onClose }: Props) => {
   const coverInputRef = useRef<HTMLInputElement>(null);
   const imagesInputRef = useRef<HTMLInputElement>(null);
   
-  const { data: categoriesData, status, error } = useAppSelector((state) => state.categories);
+  const { data: categoriesData, status, } = useAppSelector((state) => state.categories);
 // Create a helper variable to get the actual array safely
 const categories = categoriesData?.data || [];
 

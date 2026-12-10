@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useState,  type FormEvent } from 'react';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import { useAppDispatch } from '../../hooks/useAppDispatch';
 import { fetchReviews } from '../../redux/reviewSlice';

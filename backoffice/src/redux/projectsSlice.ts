@@ -1,4 +1,4 @@
-import { createSlice, createAsyncThunk,type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, } from '@reduxjs/toolkit';
 import { type Project } from '../types/project';
 
 const API_URL = 'http://localhost:8000/api/projects';
