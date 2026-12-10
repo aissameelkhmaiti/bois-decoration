@@ -1,15 +1,24 @@
 import Echo from 'laravel-echo';
-
 import Pusher from 'pusher-js';
-window.Pusher = Pusher;
 
-window.Echo = new Echo({
-    broadcaster: "pusher",
-    key: import.meta.env.VITE_PUSHER_APP_KEY,
-    cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER,
-    forceTLS: true,
-    wsHost: import.meta.env.VITE_PUSHER_HOST,
-    wsPort: import.meta.env.VITE_PUSHER_PORT,
-    wssPort: import.meta.env.VITE_PUSHER_PORT,
-    enabledTransports: ["ws", "wss"],
-});
+if (import.meta.env.VITE_PUSHER_APP_KEY) {
+    window.Pusher = Pusher;
+
+    const pusherClient = new Pusher(import.meta.env.VITE_PUSHER_APP_KEY, {
+        cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER ?? 'mt1',
+        forceTLS: true,
+        ...(import.meta.env.VITE_PUSHER_HOST
+            ? {
+                  wsHost: import.meta.env.VITE_PUSHER_HOST,
+                  wsPort: Number(import.meta.env.VITE_PUSHER_PORT ?? 80),
+                  wssPort: Number(import.meta.env.VITE_PUSHER_PORT ?? 443),
+                  enabledTransports: ['ws', 'wss'],
+              }
+            : {}),
+    });
+
+    window.Echo = new Echo({
+        broadcaster: 'pusher',
+        client: pusherClient,
+    });
+}
