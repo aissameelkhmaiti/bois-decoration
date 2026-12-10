@@ -1,6 +1,7 @@
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 
+// Rendre Pusher disponible globalement pour Laravel Echo
 declare global {
   interface Window {
     Pusher: typeof Pusher;
@@ -10,34 +11,32 @@ declare global {
 if (typeof window !== 'undefined') {
   window.Pusher = Pusher;
 }
-
-const PUSHER_KEY = '01c02b56ace89f22c528'; // ⚠️ Vérifie que c'est bien ta vraie clé Pusher
-const PUSHER_CLUSTER = 'eu';
+(globalThis as any).Pusher = Pusher;
 
 /**
  * Configuration pour canal PUBLIC (sans authentification)
  */
-export const createPublicEcho = (): Echo<'pusher'> => {
-  const pusherClient = new Pusher(PUSHER_KEY, {
-    cluster: PUSHER_CLUSTER,
-    forceTLS: true,
-    enabledTransports: ['ws', 'wss'],
-  });
-
+export const createPublicEcho = (): Echo<any> => {
   return new Echo({
     broadcaster: 'pusher',
-    client: pusherClient,
+    client: Pusher,
+    key: '01c02b56ace89f22c528',
+    cluster: 'eu',
+    forceTLS: true,
+    enabledTransports: ['ws', 'wss'],
   });
 };
 
 /**
  * Configuration pour canal PRIVÉ (avec authentification)
  */
-export const createPrivateEcho = (token: string): Echo<'pusher'> => {
-  const pusherClient = new Pusher(PUSHER_KEY, {
-    cluster: PUSHER_CLUSTER,
+export const createPrivateEcho = (token: string): Echo<any> => {
+  return new Echo({
+    broadcaster: 'pusher',
+    client: Pusher,
+    key: '01c02b56ace89f22c528',
+    cluster: 'eu',
     forceTLS: true,
-    enabledTransports: ['ws', 'wss'],
     authEndpoint: 'https://bois-decoration-production.up.railway.app/broadcasting/auth',
     auth: {
       headers: {
@@ -47,10 +46,39 @@ export const createPrivateEcho = (token: string): Echo<'pusher'> => {
         'X-Requested-With': 'XMLHttpRequest',
       },
     },
+    enabledTransports: ['ws', 'wss'],
   });
+};
 
-  return new Echo({
-    broadcaster: 'pusher',
-    client: pusherClient,
-  });
+/**
+ * Types pour les notifications
+ */
+export interface NotificationData {
+  title: string;
+  message: string;
+  type: string;
+  timestamp?: string;
+}
+
+export interface NotificationItem {
+  id: number;
+  title: string;
+  message: string;
+  time: string;
+  type: string;
+}
+
+/**
+ * Couleurs par type de notification
+ */
+export const NOTIFICATION_COLORS: Record<string, string> = {
+  contact: '#3b82f6',
+  success: '#10b981',
+  warning: '#f59e0b',
+  error: '#ef4444',
+  info: '#A66D3B',
+};
+
+export const getNotificationColor = (type: string): string => {
+  return NOTIFICATION_COLORS[type] || NOTIFICATION_COLORS.info;
 };

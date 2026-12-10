@@ -65,20 +65,18 @@ export default function DashboardLayout() {
     background: '#F8F5F2',
   };
 
- // --- LOGIQUE LARAVEL ECHO ---
+  // --- LOGIQUE LARAVEL ECHO ---
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (!token) return;
 
-    const pusherClient = new Pusher('01c02b56ace89f22c528', {
+    const echo = new Echo({
+      broadcaster: 'pusher',
+      client: Pusher,
+      key: '260639481603fd2cb57b',
       cluster: 'eu',
       forceTLS: true,
       enabledTransports: ['ws', 'wss'],
-    });
-
-    const echo = new Echo({
-      broadcaster: 'pusher',
-      client: pusherClient,
     });
 
     echo
@@ -103,6 +101,7 @@ export default function DashboardLayout() {
         console.error('❌ Erreur de connexion Echo :', error);
       });
 
+    // Nettoyage à la destruction du composant
     return () => {
       echo.leave('admin-notifications');
       echo.disconnect();
