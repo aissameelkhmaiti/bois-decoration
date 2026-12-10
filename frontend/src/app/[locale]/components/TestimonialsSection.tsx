@@ -30,7 +30,7 @@ export default function TestimonialsSection() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [serverErrors, setServerErrors] = useState<Record<string, string[]>>({});
 
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://bois-decoration-production.up.railway.app';
 
   // --- CHARGEMENT DES AVIS ---
   const fetchReviews = async () => {
