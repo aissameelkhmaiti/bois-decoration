@@ -1,13 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import Echo from 'laravel-echo';
-import Pusher from 'pusher-js';
 import { useAuth } from '../context/AuthContext';
 
-// Rendre Pusher disponible globalement pour Laravel Echo
-(window as any).Pusher = Pusher;
-//test
 // Icônes MUI
 import DashboardIcon from '@mui/icons-material/SpaceDashboard';
 import GroupIcon from '@mui/icons-material/Groups2';
@@ -20,7 +15,6 @@ import MenuIcon from '@mui/icons-material/MenuOpen';
 import ChevronLeftIcon from '@mui/icons-material/West';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import DescriptionIcon from '@mui/icons-material/Description';
-import NotificationsIcon from '@mui/icons-material/Notifications';
 
 // Pages
 import UsersPage from '../pages/UsersPage';
@@ -31,28 +25,9 @@ import ReviewsPage from '../pages/ReviewsPage';
 import DashboardHome from '../pages/DashboardHome';
 import Devis from '../pages/Devis';
 
-// --- INTERFACES TYPESCRIPT ---
-interface PusherData {
-  title: string;
-  message: string;
-  type: string;
-}
-
-interface NotificationItem {
-  id: number;
-  title: string;
-  message: string;
-  time: string;
-}
-
 export default function DashboardLayout() {
   const [open, setOpen] = useState(true);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-
-  // --- ÉTATS NOTIFICATIONS ---
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [notifMenuOpen, setNotifMenuOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -64,49 +39,6 @@ export default function DashboardLayout() {
     woodLight: '#C4936A',
     background: '#F8F5F2',
   };
-
-  // --- LOGIQUE LARAVEL ECHO ---
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) return;
-
-    const echo = new Echo({
-      broadcaster: 'pusher',
-      client: Pusher,
-      key: '260639481603fd2cb57b',
-      cluster: 'eu',
-      forceTLS: true,
-      enabledTransports: ['ws', 'wss'],
-    });
-
-    echo
-      .channel('admin-notifications')
-      .listen('.app.notification', (data: PusherData) => {
-        console.log('📩 Notification reçue :', data);
-
-        const newNotif: NotificationItem = {
-          id: Date.now(),
-          title: data.title,
-          message: data.message,
-          time: new Date().toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit',
-          }),
-        };
-
-        setNotifications((prev) => [newNotif, ...prev]);
-        setUnreadCount((prev) => prev + 1);
-      })
-      .error((error: unknown) => {
-        console.error('❌ Erreur de connexion Echo :', error);
-      });
-
-    // Nettoyage à la destruction du composant
-    return () => {
-      echo.leave('admin-notifications');
-      echo.disconnect();
-    };
-  }, []);
 
   const menuItems = [
     {
@@ -252,87 +184,12 @@ export default function DashboardLayout() {
           </div>
 
           <div className="flex items-center gap-4">
-            {/* --- NOTIFICATIONS --- */}
-            <div className="relative">
-              <motion.button
-                whileTap={{ scale: 0.9 }}
-                onClick={() => {
-                  setNotifMenuOpen(!notifMenuOpen);
-                  setUserMenuOpen(false);
-                  setUnreadCount(0);
-                }}
-                className="p-2 rounded-full hover:bg-gray-100 transition-colors relative text-gray-600"
-              >
-                <NotificationsIcon />
-
-                {unreadCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-red-600 text-white text-[10px] font-bold flex items-center justify-center rounded-full border-2 border-white">
-                    {unreadCount}
-                  </span>
-                )}
-              </motion.button>
-
-              <AnimatePresence>
-                {notifMenuOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    className="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden"
-                  >
-                    <div className="p-4 border-b border-gray-50 flex justify-between items-center">
-                      <span className="font-bold text-gray-800">Notifications</span>
-
-                      {notifications.length > 0 && (
-                        <button
-                          onClick={() => setNotifications([])}
-                          className="text-xs text-red-500 hover:underline"
-                        >
-                          Effacer
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="max-h-96 overflow-y-auto">
-                      {notifications.length === 0 ? (
-                        <div className="p-8 text-center text-gray-400 text-sm italic">
-                          Aucune notification
-                        </div>
-                      ) : (
-                        notifications.map((n) => (
-                          <div
-                            key={n.id}
-                            className="p-4 border-b border-gray-50 hover:bg-gray-50 transition-colors"
-                          >
-                            <div className="font-bold text-xs text-[#A66D3B] mb-1">
-                              {n.title}
-                            </div>
-
-                            <p className="text-sm text-gray-800 font-medium leading-tight">
-                              {n.message}
-                            </p>
-
-                            <span className="text-[10px] text-gray-400 uppercase font-semibold">
-                              {n.time}
-                            </span>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
             {/* --- PROFILE MENU --- */}
             <div className="relative">
               <motion.div
                 whileHover={{ scale: 1.05 }}
                 className="flex items-center gap-3 cursor-pointer p-1 rounded-full hover:bg-gray-100 transition-colors"
-                onClick={() => {
-                  setUserMenuOpen(!userMenuOpen);
-                  setNotifMenuOpen(false);
-                }}
+                onClick={() => setUserMenuOpen(!userMenuOpen)}
               >
                 <span className="hidden sm:block text-sm font-semibold text-[#2D2926]">
                   {user?.name || 'Utilisateur'}
