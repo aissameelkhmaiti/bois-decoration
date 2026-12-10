@@ -1,9 +1,12 @@
-
 import { useState, useEffect } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Echo from 'laravel-echo';
+import Pusher from 'pusher-js';
 import { useAuth } from '../context/AuthContext';
+
+// Rendre Pusher disponible globalement pour Laravel Echo
+(window as any).Pusher = Pusher;
 
 // Icônes MUI
 import DashboardIcon from '@mui/icons-material/SpaceDashboard';
@@ -62,30 +65,24 @@ export default function DashboardLayout() {
     background: '#F8F5F2',
   };
 
-  // --- LOGIQUE LARAVEL ECHO (PRIVATE CHANNEL) ---
+  // --- LOGIQUE LARAVEL ECHO ---
   useEffect(() => {
     const token = localStorage.getItem('token');
-
     if (!token) return;
 
     const echo = new Echo({
       broadcaster: 'pusher',
-      key: '01c02b56ace89f22c528',
+      client: Pusher,
+      key: '260639481603fd2cb57b',
       cluster: 'eu',
       forceTLS: true,
-      authEndpoint: 'https://bois-decoration-production.up.railway.app/broadcasting/auth',
-      auth: {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/json',
-        },
-      },
+      enabledTransports: ['ws', 'wss'],
     });
 
     echo
-      .private('admin-notifications')
+      .channel('admin-notifications')
       .listen('.app.notification', (data: PusherData) => {
-        console.log('Notification reçue :', data);
+        console.log('📩 Notification reçue :', data);
 
         const newNotif: NotificationItem = {
           id: Date.now(),
@@ -101,12 +98,12 @@ export default function DashboardLayout() {
         setUnreadCount((prev) => prev + 1);
       })
       .error((error: unknown) => {
-        console.error('Erreur de connexion Echo :', error);
+        console.error('❌ Erreur de connexion Echo :', error);
       });
 
     // Nettoyage à la destruction du composant
     return () => {
-      echo.private('admin-notifications').stopListening('.app.notification');
+      echo.leave('admin-notifications');
       echo.disconnect();
     };
   }, []);
